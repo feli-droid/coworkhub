@@ -20,6 +20,9 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     @EntityGraph(attributePaths = {"location", "equipment"})
     Optional<Room> findWithDetailsById(Long id);
 
+    @EntityGraph(attributePaths = {"location", "equipment"})
+    List<Room> findByLocationIdAndActiveTrueOrderById(Long locationId);
+
     // ---------- Reglas de negocio ----------
 
     List<Room> findByLocationId(Long locationId);
