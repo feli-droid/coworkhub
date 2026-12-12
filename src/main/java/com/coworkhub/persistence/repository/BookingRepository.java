@@ -2,6 +2,7 @@ package com.coworkhub.persistence.repository;
 
 import com.coworkhub.persistence.entity.Booking;
 import com.coworkhub.persistence.enums.BookingStatus;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -9,27 +10,23 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
-    /** RN-12: no se elimina una sala con reservas. */
     boolean existsByRoomId(Long roomId);
 
-    /** RN-12: no se elimina un miembro con reservas. */
     boolean existsByMemberId(Long memberId);
 
-    /** Listado por miembro (GET /api/reservas?miembroId=). */
+    // ---------- Listados ----------
+
     List<Booking> findByMemberIdOrderByStartTimeDesc(Long memberId);
 
-    /** Listado por estado (GET /api/reservas?estado=). */
     List<Booking> findByStatusOrderByStartTimeDesc(BookingStatus status);
 
-    /**
-     * Ids de las salas de una sede que tienen reservas (en los estados indicados)
-     * que se CRUZAN con el rango [start, end).
-     * Se cruzan si: inicioExistente < finPedido Y finExistente > inicioPedido.
-     * Si una termina justo cuando empieza la otra, NO se cruzan (RN-01).
-     */
+    @EntityGraph(attributePaths = {"room", "room.location", "member", "items", "items.service"})
+    Optional<Booking> findWithDetailsById(Long id);
+
     @Query("""
             SELECT DISTINCT b.room.id FROM Booking b
             WHERE b.room.location.id = :locationId
@@ -41,4 +38,32 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                                @Param("start") LocalDateTime start,
                                @Param("end") LocalDateTime end,
                                @Param("statuses") Collection<BookingStatus> statuses);
+
+    @Query("""
+            SELECT COUNT(b) > 0 FROM Booking b
+            WHERE b.room.id = :roomId
+              AND b.status IN :statuses
+              AND b.startTime < :end
+              AND b.endTime > :start
+            """)
+    boolean existsOverlapping(@Param("roomId") Long roomId,
+                              @Param("start") LocalDateTime start,
+                              @Param("end") LocalDateTime end,
+                              @Param("statuses") Collection<BookingStatus> statuses);
+
+    long countByMemberIdAndStatusInAndStartTimeAfter(Long memberId,
+                                                     Collection<BookingStatus> statuses,
+                                                     LocalDateTime now);
+
+    @Query("""
+            SELECT b FROM Booking b
+            WHERE b.member.id = :memberId
+              AND b.startTime >= :from
+              AND b.startTime < :to
+              AND (b.status <> :cancelled OR b.cancellationFee > 0)
+            """)
+    List<Booking> findHoursConsumingInPeriod(@Param("memberId") Long memberId,
+                                             @Param("from") LocalDateTime from,
+                                             @Param("to") LocalDateTime to,
+                                             @Param("cancelled") BookingStatus cancelled);
 }
