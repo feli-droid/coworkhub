@@ -19,10 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Clock;
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.time.YearMonth;
+import java.time.*;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +36,7 @@ public class BookingServiceImpl implements BookingService {
     private static final long MAX_MINUTES = 8 * 60;
     private static final BigDecimal SIXTY = BigDecimal.valueOf(60);
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+    private static final BigDecimal HALF = new BigDecimal("0.50");
 
     private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
@@ -58,10 +56,6 @@ public class BookingServiceImpl implements BookingService {
         this.clock = clock;
     }
 
-    /**
-     * READ_COMMITTED: cuando una solicitud espera el bloqueo de la sala y luego continúa,
-     * debe VER la reserva que la otra solicitud acaba de guardar (RN-01 simultáneo).
-     */
     @Override
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public BookingResponse create(BookingRequest request) {
@@ -75,7 +69,7 @@ public class BookingServiceImpl implements BookingService {
         LocalDateTime end = request.fin();
         LocalDateTime now = LocalDateTime.now(clock);
 
-        validateDuration(start, end);                         // RN-02
+        validateDuration(start, end);                          // RN-02
         validateSchedule(room.getLocation(), start, end, now); // RN-03
         validateRoom(room, request.asistentes());              // RN-04
         validateMemberActive(member);                          // RN-05
@@ -94,7 +88,11 @@ public class BookingServiceImpl implements BookingService {
         booking.setAttendees(request.asistentes());
         booking.setStatus(BookingStatus.PENDING);
 
-        addServices(booking, request.servicios());
+        if (request.servicios() != null) {
+            Map<Long, Integer> quantities = new LinkedHashMap<>();
+            request.servicios().forEach(s -> quantities.merge(s.servicioId(), s.cantidad(), Integer::sum));
+            quantities.forEach((serviceId, quantity) -> addOrIncreaseItem(booking, serviceId, quantity));
+        }
         booking.setRoomCost(calculateRoomCost(member, room, start, end)); // RN-07
         recalculateTotals(booking);
 
@@ -104,15 +102,102 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingResponse findById(Long id) {
-        Booking booking = bookingRepository.findWithDetailsById(id)
-                .orElseThrow(() -> NotFoundException.of("Reserva", id));
+        return BookingResponse.from(getBooking(id));
+    }
+
+    @Override
+    public List<BookingResponse> findAll(Long miembroId, Long salaId, LocalDate fecha, BookingStatus estado) {
+        List<Booking> bookings;
+        if (miembroId != null) {
+            bookings = bookingRepository.findByMemberIdOrderByStartTimeDesc(miembroId);
+        } else if (salaId != null && fecha != null) {
+            bookings = bookingRepository.findByRoomIdAndStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(
+                    salaId, fecha.atStartOfDay(), fecha.plusDays(1).atStartOfDay());
+        } else if (salaId != null) {
+            bookings = bookingRepository.findByRoomIdOrderByStartTimeAsc(salaId);
+        } else if (estado != null) {
+            bookings = bookingRepository.findByStatusOrderByStartTimeDesc(estado);
+        } else {
+            bookings = bookingRepository.findAllByOrderByStartTimeDesc();
+        }
+        return bookings.stream().map(BookingResponse::from).toList();
+    }
+
+    @Override
+    @Transactional
+    public BookingResponse addService(Long bookingId, BookingServiceRequest request) {
+        Booking booking = getBooking(bookingId);
+        requirePendingForServices(booking);                       // RN-10
+        addOrIncreaseItem(booking, request.servicioId(), request.cantidad());
+        recalculateTotals(booking);
+        return BookingResponse.from(booking);
+    }
+
+    @Override
+    @Transactional
+    public BookingResponse removeService(Long bookingId, Long serviceId) {
+        Booking booking = getBooking(bookingId);
+        requirePendingForServices(booking);                       // RN-10
+        BookingItem item = booking.getItems().stream()
+                .filter(i -> i.getService().getId().equals(serviceId))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException(
+                        "La reserva " + bookingId + " no tiene el servicio con id " + serviceId));
+        booking.removeItem(item);                                 // orphanRemoval lo borra de la BD
+        recalculateTotals(booking);
+        return BookingResponse.from(booking);
+    }
+
+    @Override
+    @Transactional
+    public BookingResponse confirm(Long id) {
+        Booking booking = getBooking(id);
+        requireStatus(booking, "confirmar", BookingStatus.PENDING);
+        booking.setStatus(BookingStatus.CONFIRMED);
+        return BookingResponse.from(booking);
+    }
+
+    @Override
+    @Transactional
+    public BookingResponse cancel(Long id) {
+        Booking booking = getBooking(id);
+        requireStatus(booking, "cancelar", BookingStatus.PENDING, BookingStatus.CONFIRMED);   // RN-09
+
+        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime start = booking.getStartTime();
+
+        // RN-08: si ya empezó o faltan menos de 2 h, no se puede cancelar
+        if (!now.isBefore(start)) {
+            throw new BusinessRuleException("RN-08", "La reserva ya empezó y no se puede cancelar");
+        }
+        Duration untilStart = Duration.between(now, start);
+        if (untilStart.compareTo(Duration.ofHours(2)) < 0) {
+            throw new BusinessRuleException("RN-08",
+                    "No se puede cancelar con menos de 2 horas de anticipación");
+        }
+
+        // RN-08: >= 24 h -> sin cargo (y se devuelven las horas); entre 24 h y 2 h -> 50 % del costo de la sala
+        BigDecimal fee = untilStart.compareTo(Duration.ofHours(24)) >= 0
+                ? BigDecimal.ZERO
+                : booking.getRoomCost().multiply(HALF).setScale(2, RoundingMode.HALF_UP);
+
+        booking.setCancellationFee(fee);
+        booking.setStatus(BookingStatus.CANCELLED);
+        return BookingResponse.from(booking);
+    }
+
+    @Override
+    @Transactional
+    public BookingResponse complete(Long id) {
+        Booking booking = getBooking(id);
+        requireStatus(booking, "completar", BookingStatus.CONFIRMED);
+        booking.setStatus(BookingStatus.COMPLETED);
         return BookingResponse.from(booking);
     }
 
     // =====================================================================
-    // REGLAS DE NEGOCIO
+    // REGLAS DE NEGOCIO (validaciones)
     // =====================================================================
-
 
     private void validateDuration(LocalDateTime start, LocalDateTime end) {
         if (!start.isBefore(end)) {
@@ -168,6 +253,24 @@ public class BookingServiceImpl implements BookingService {
         }
     }
 
+    private void requireStatus(Booking booking, String action, BookingStatus... allowed) {
+        for (BookingStatus status : allowed) {
+            if (booking.getStatus() == status) {
+                return;
+            }
+        }
+        throw new BusinessRuleException("RN-09",
+                "No se puede " + action + " una reserva en estado " + booking.getStatus());
+    }
+
+    private void requirePendingForServices(Booking booking) {
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new BusinessRuleException("RN-10",
+                    "Los servicios solo se pueden cambiar mientras la reserva está PENDING (estado actual: "
+                            + booking.getStatus() + ")");
+        }
+    }
+
     private BigDecimal calculateRoomCost(Member member, Room room, LocalDateTime start, LocalDateTime end) {
         MembershipPlan plan = member.getPlan();
         BigDecimal hours = hoursBetween(start, end);
@@ -192,6 +295,12 @@ public class BookingServiceImpl implements BookingService {
     // MÉTODOS DE APOYO
     // =====================================================================
 
+    private Booking getBooking(Long id) {
+        return bookingRepository.findWithDetailsById(id)
+                .orElseThrow(() -> NotFoundException.of("Reserva", id));
+    }
+
+    /** Horas que el miembro ya consumió en un mes (para RN-07). */
     private BigDecimal usedHoursInMonth(Long memberId, YearMonth month) {
         LocalDateTime from = month.atDay(1).atStartOfDay();
         LocalDateTime to = month.plusMonths(1).atDay(1).atStartOfDay();
@@ -206,24 +315,22 @@ public class BookingServiceImpl implements BookingService {
         return BigDecimal.valueOf(minutes).divide(SIXTY, 2, RoundingMode.HALF_UP);
     }
 
-    /** Agrega los servicios guardando el precio vigente (appliedUnitPrice). Si un servicio se repite, suma las cantidades. */
-    private void addServices(Booking booking, List<BookingServiceRequest> requested) {
-        if (requested == null || requested.isEmpty()) {
-            return;
-        }
-        Map<Long, Integer> quantities = new LinkedHashMap<>();
-        for (BookingServiceRequest s : requested) {
-            quantities.merge(s.servicioId(), s.cantidad(), Integer::sum);
-        }
-        quantities.forEach((serviceId, quantity) -> {
-            AdditionalService service = serviceRepository.findById(serviceId)
-                    .orElseThrow(() -> NotFoundException.of("Servicio adicional", serviceId));
-            BookingItem item = new BookingItem();
-            item.setService(service);
-            item.setQuantity(quantity);
-            item.setAppliedUnitPrice(service.getUnitPrice());
-            booking.addItem(item);
-        });
+    private void addOrIncreaseItem(Booking booking, Long serviceId, int quantity) {
+        AdditionalService service = serviceRepository.findById(serviceId)
+                .orElseThrow(() -> NotFoundException.of("Servicio adicional", serviceId));
+
+        booking.getItems().stream()
+                .filter(i -> i.getService().getId().equals(serviceId))
+                .findFirst()
+                .ifPresentOrElse(
+                        existing -> existing.setQuantity(existing.getQuantity() + quantity),
+                        () -> {
+                            BookingItem item = new BookingItem();
+                            item.setService(service);
+                            item.setQuantity(quantity);
+                            item.setAppliedUnitPrice(service.getUnitPrice());
+                            booking.addItem(item);
+                        });
     }
 
     /** costoServicios = Σ cantidad × precio aplicado; costoTotal = costoSala + costoServicios. */

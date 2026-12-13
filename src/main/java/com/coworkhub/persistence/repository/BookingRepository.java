@@ -14,18 +14,32 @@ import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
+    /** RN-12: no se elimina una sala con reservas. */
     boolean existsByRoomId(Long roomId);
 
+    /** RN-12: no se elimina un miembro con reservas. */
     boolean existsByMemberId(Long memberId);
 
-    // ---------- Listados ----------
-
-    List<Booking> findByMemberIdOrderByStartTimeDesc(Long memberId);
-
-    List<Booking> findByStatusOrderByStartTimeDesc(BookingStatus status);
+    // Traen la sala, su sede, el miembro y los servicios en la MISMA consulta.
 
     @EntityGraph(attributePaths = {"room", "room.location", "member", "items", "items.service"})
     Optional<Booking> findWithDetailsById(Long id);
+
+    @EntityGraph(attributePaths = {"room", "room.location", "member", "items", "items.service"})
+    List<Booking> findAllByOrderByStartTimeDesc();
+
+    @EntityGraph(attributePaths = {"room", "room.location", "member", "items", "items.service"})
+    List<Booking> findByMemberIdOrderByStartTimeDesc(Long memberId);
+
+    @EntityGraph(attributePaths = {"room", "room.location", "member", "items", "items.service"})
+    List<Booking> findByRoomIdOrderByStartTimeAsc(Long roomId);
+
+    @EntityGraph(attributePaths = {"room", "room.location", "member", "items", "items.service"})
+    List<Booking> findByRoomIdAndStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(
+            Long roomId, LocalDateTime from, LocalDateTime to);
+
+    @EntityGraph(attributePaths = {"room", "room.location", "member", "items", "items.service"})
+    List<Booking> findByStatusOrderByStartTimeDesc(BookingStatus status);
 
     @Query("""
             SELECT DISTINCT b.room.id FROM Booking b
