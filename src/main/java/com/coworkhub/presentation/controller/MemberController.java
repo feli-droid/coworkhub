@@ -1,30 +1,34 @@
 package com.coworkhub.presentation.controller;
 
+import com.coworkhub.business.service.ConsumptionService;
 import com.coworkhub.business.service.MemberService;
 import com.coworkhub.persistence.enums.MemberStatus;
 import com.coworkhub.presentation.dto.request.MemberCreateRequest;
 import com.coworkhub.presentation.dto.request.MemberUpdateRequest;
+import com.coworkhub.presentation.dto.response.ConsumptionResponse;
 import com.coworkhub.presentation.dto.response.MemberResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.time.YearMonth;
 import java.util.List;
 
-/** Gestión de miembros (RF-02). */
 @RestController
 @RequestMapping("/api/miembros")
 public class MemberController {
 
     private final MemberService memberService;
+    private final ConsumptionService consumptionService;
 
-    public MemberController(MemberService memberService) {
+    public MemberController(MemberService memberService, ConsumptionService consumptionService) {
         this.memberService = memberService;
+        this.consumptionService = consumptionService;
     }
 
-    /** GET /api/miembros?nombre=&estado=  (filtros opcionales) */
     @GetMapping
     public List<MemberResponse> findAll(@RequestParam(required = false) String nombre,
                                         @RequestParam(required = false) MemberStatus estado) {
@@ -36,7 +40,6 @@ public class MemberController {
         return memberService.findById(id);
     }
 
-    /** POST /api/miembros -> crea miembro + cuenta (201) */
     @PostMapping
     public ResponseEntity<MemberResponse> create(@Valid @RequestBody MemberCreateRequest request) {
         MemberResponse created = memberService.create(request);
@@ -45,7 +48,6 @@ public class MemberController {
         return ResponseEntity.created(location).body(created);
     }
 
-    /** PUT /api/miembros/{id} -> actualiza nombre, email y plan */
     @PutMapping("/{id}")
     public MemberResponse update(@PathVariable Long id, @Valid @RequestBody MemberUpdateRequest request) {
         return memberService.update(id, request);
@@ -65,5 +67,15 @@ public class MemberController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         memberService.delete(id);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{id}/consumo")
+    public ConsumptionResponse consumption(
+            @PathVariable Long id,
+            @RequestParam(required = false)
+            @Pattern(regexp = "\\d{4}-(0[1-9]|1[0-2])", message = "El mes debe tener el formato yyyy-MM")
+            String mes) {
+        YearMonth month = (mes == null) ? null : YearMonth.parse(mes);
+        return consumptionService.getConsumption(id, month);
     }
 }
