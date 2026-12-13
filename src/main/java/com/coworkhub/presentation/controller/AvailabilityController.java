@@ -2,6 +2,9 @@ package com.coworkhub.presentation.controller;
 
 import com.coworkhub.business.service.AvailabilityService;
 import com.coworkhub.presentation.dto.response.RoomResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Min;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
-/** Salas libres (RF-03). */
+@Tag(name = "Disponibilidad", description = "Salas libres de una sede en una fecha y horario (RF-03).")
 @RestController
 @RequestMapping("/api/disponibilidad")
 public class AvailabilityController {
@@ -24,17 +27,17 @@ public class AvailabilityController {
         this.availabilityService = availabilityService;
     }
 
-    /**
-     * GET /api/disponibilidad?sedeId=1&fecha=2026-12-13&horaInicio=09:00&horaFin=11:00
-     *     [&capacidadMinima=5] [&equipamientoIds=1&equipamientoIds=4]
-     */
+    @Operation(summary = "Salas libres",
+            description = "Salas activas sin reservas PENDING o CONFIRMED que se crucen con el horario.")
     @GetMapping
     public List<RoomResponse> findAvailable(
-            @RequestParam Long sedeId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaInicio,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaFin,
+            @Parameter(example = "1") @RequestParam Long sedeId,
+            @Parameter(example = "2026-12-15") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            @Parameter(example = "09:00") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaInicio,
+            @Parameter(example = "11:00") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaFin,
+            @Parameter(description = "Capacidad mínima (opcional)")
             @RequestParam(required = false) @Min(value = 1, message = "La capacidad mínima debe ser al menos 1") Integer capacidadMinima,
+            @Parameter(description = "Ids de equipamiento requeridos (opcional)")
             @RequestParam(required = false) List<Long> equipamientoIds) {
 
         return availabilityService.findAvailableRooms(sedeId, fecha, horaInicio, horaFin,
