@@ -161,7 +161,3 @@ tbody tr:hover { background: #f9fafb; }
 .login .sub { color: var(--suave); margin: 0 0 1.5rem; }
 .login form { display: grid; gap: 1rem; }
 .login button[type="submit"] { width: 100%; padding: .65rem; }
-.pruebas { margin-top: 1.25rem; font-size: .88rem; }
-.pruebas summary { cursor: pointer; color: var(--suave); }
-.pruebas table { margin-top: .5rem; }
-.pruebas td button { padding: .2rem .5rem; font-size: .8rem; }

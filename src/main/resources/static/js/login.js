@@ -21,8 +21,3 @@ form.addEventListener('submit', async e => {
         boton.disabled = false;
     }
 });
-
-document.querySelectorAll('[data-usuario]').forEach(b => b.addEventListener('click', () => {
-    form.usuario.value = b.dataset.usuario;
-    form.contrasena.value = b.dataset.clave;
-}));
