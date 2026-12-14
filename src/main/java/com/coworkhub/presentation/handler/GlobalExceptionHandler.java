@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -26,7 +27,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.stream.Collectors;
 
-/** Todas las excepciones salen como {"error","codigo","timestamp"}. Ninguna regla de negocio responde 500. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -38,7 +38,13 @@ public class GlobalExceptionHandler {
         this.clock = clock;
     }
 
-    // ---------- 403 ----------
+    // ---------- 401 / 403 ----------
+
+    /** Login con usuario o contraseña incorrectos. */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleAuthentication(AuthenticationException ex) {
+        return build(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos", "CREDENCIALES_INVALIDAS");
+    }
 
     /** @PreAuthorize rechazó la solicitud. */
     @ExceptionHandler(AccessDeniedException.class)

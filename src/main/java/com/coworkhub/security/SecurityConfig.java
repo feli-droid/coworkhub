@@ -4,6 +4,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -11,10 +13,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity   // activa @PreAuthorize
+@EnableMethodSecurity
 public class SecurityConfig {
 
     /** Catálogos: leer = autenticado; crear, editar y eliminar = solo ADMIN. */
@@ -24,6 +27,7 @@ public class SecurityConfig {
     };
 
     private static final String[] PUBLIC = {
+            "/auth/login",
             "/actuator/health", "/actuator/health/**",
             "/doc/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**",
             "/", "/index.html", "/*.html", "/css/**", "/js/**", "/img/**", "/favicon.ico",
@@ -31,9 +35,11 @@ public class SecurityConfig {
     };
 
     private final SecurityErrorWriter errorWriter;
+    private final JwtService jwtService;
 
-    public SecurityConfig(SecurityErrorWriter errorWriter) {
+    public SecurityConfig(SecurityErrorWriter errorWriter, JwtService jwtService) {
         this.errorWriter = errorWriter;
+        this.jwtService = jwtService;
     }
 
     @Bean
@@ -47,18 +53,24 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, CATALOGS).hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, CATALOGS).hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .httpBasic(basic -> basic.authenticationEntryPoint(authenticationEntryPoint()))
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(authenticationEntryPoint())
                         .accessDeniedHandler(accessDeniedHandler()));
         return http.build();
     }
 
-    /** 401: sin credenciales o credenciales inválidas. */
+    /** Lo usa POST /auth/login para verificar usuario y contraseña (BCrypt). */
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+
+    /** 401: sin token, o con un token alterado o vencido. */
     @Bean
     public AuthenticationEntryPoint authenticationEntryPoint() {
         return (request, response, ex) -> errorWriter.write(response, HttpStatus.UNAUTHORIZED,
-                "Debe autenticarse con credenciales válidas", "NO_AUTENTICADO");
+                "Token ausente, inválido o vencido", "NO_AUTENTICADO");
     }
 
     /** 403: autenticado, pero sin permiso. */
