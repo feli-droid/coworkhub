@@ -1,0 +1,167 @@
+:root {
+    --fondo: #f4f5f7;
+    --tarjeta: #ffffff;
+    --texto: #1f2933;
+    --suave: #616e7c;
+    --borde: #d9dee5;
+    --primario: #0f766e;
+    --primario-oscuro: #115e59;
+    --peligro: #b42318;
+    --radio: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    color: var(--texto);
+    background: var(--fondo);
+}
+
+h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 0 0 1rem; }
+h3 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
+
+/* ---------- Barra superior ---------- */
+
+.barra {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: .75rem 1.5rem;
+    background: var(--texto);
+    color: #fff;
+    flex-wrap: wrap;
+}
+.marca { font-weight: 700; font-size: 1.15rem; color: #fff; text-decoration: none; }
+.barra nav { display: flex; gap: .25rem; flex: 1; flex-wrap: wrap; }
+.barra nav a { color: #cbd2d9; text-decoration: none; padding: .4rem .75rem; border-radius: 6px; }
+.barra nav a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.barra nav a.activo { color: #fff; background: var(--primario); }
+.usuario { display: flex; align-items: center; gap: .75rem; font-size: .9rem; }
+
+/* ---------- Contenido ---------- */
+
+.contenedor { max-width: 1150px; margin: 0 auto; padding: 1.5rem; }
+
+.tarjeta {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.ayuda { color: var(--suave); font-size: .9rem; margin: -.5rem 0 1rem; }
+.vacio { color: var(--suave); }
+
+/* ---------- Formularios ---------- */
+
+.rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: .9rem;
+}
+
+.campo { display: flex; flex-direction: column; gap: .3rem; font-size: .88rem; }
+.campo > span { color: var(--suave); font-weight: 600; }
+.campo-ancho { grid-column: 1 / -1; }
+
+input, select {
+    font: inherit;
+    padding: .5rem .6rem;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background: #fff;
+    width: 100%;
+}
+input:focus, select:focus { outline: 2px solid var(--primario); outline-offset: -1px; }
+input[type="checkbox"] { width: auto; }
+
+.casillas { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding-top: .2rem; }
+.casillas label, .interruptor { display: flex; align-items: center; gap: .4rem; font-weight: 400; color: var(--texto); }
+
+.acciones { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+
+button {
+    font: inherit;
+    font-weight: 600;
+    padding: .5rem 1rem;
+    border: 1px solid var(--primario);
+    border-radius: 6px;
+    background: var(--primario);
+    color: #fff;
+    cursor: pointer;
+}
+button:hover { background: var(--primario-oscuro); }
+button:disabled { opacity: .55; cursor: wait; }
+
+.btn-sec { background: transparent; color: inherit; border-color: var(--borde); }
+.btn-sec:hover { background: rgba(0, 0, 0, .05); }
+.barra .btn-sec { border-color: #52606d; }
+.barra .btn-sec:hover { background: rgba(255, 255, 255, .1); }
+
+.btn-peligro { background: transparent; color: var(--peligro); border-color: #f0b4ae; }
+.btn-peligro:hover { background: #fef3f2; }
+
+.btn-mini { padding: .25rem .6rem; font-size: .82rem; }
+
+/* ---------- Avisos ---------- */
+
+.aviso { margin-top: 1rem; padding: .7rem .9rem; border-radius: 6px; font-size: .92rem; }
+.aviso-error { background: #fef3f2; color: var(--peligro); border: 1px solid #f0b4ae; }
+.aviso-ok { background: #ecfdf3; color: #067647; border: 1px solid #a6e9c5; }
+
+/* ---------- Tablas ---------- */
+
+.tabla-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th { text-align: left; color: var(--suave); font-weight: 600; border-bottom: 2px solid var(--borde); padding: .55rem .6rem; white-space: nowrap; }
+td { border-bottom: 1px solid var(--borde); padding: .55rem .6rem; vertical-align: middle; }
+td .acciones { margin: 0; gap: .35rem; flex-wrap: nowrap; }
+tbody tr:hover { background: #f9fafb; }
+
+/* ---------- Estados ---------- */
+
+.estado { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.estado-PENDING { background: #fffaeb; color: #b54708; }
+.estado-CONFIRMED { background: #eff8ff; color: #175cd3; }
+.estado-COMPLETED { background: #ecfdf3; color: #067647; }
+.estado-CANCELLED { background: #f2f4f7; color: #475467; }
+.estado-ACTIVE { background: #ecfdf3; color: #067647; }
+.estado-SUSPENDED { background: #fef3f2; color: var(--peligro); }
+
+/* ---------- Fichas (consumo, detalle) ---------- */
+
+.fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .75rem; }
+.ficha { border: 1px solid var(--borde); border-radius: 8px; padding: .7rem .85rem; }
+.ficha span { display: block; color: var(--suave); font-size: .8rem; }
+.ficha strong { font-size: 1.05rem; }
+
+/* ---------- Pestañas ---------- */
+
+.pestanas { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.pestanas button { background: transparent; color: var(--texto); border-color: var(--borde); }
+.pestanas button.activa { background: var(--primario); color: #fff; border-color: var(--primario); }
+
+/* ---------- Servicios de la reserva ---------- */
+
+.servicios { display: grid; gap: .5rem; }
+.servicio { display: flex; align-items: center; gap: .75rem; }
+.servicio span { flex: 1; }
+.servicio input { width: 90px; }
+
+/* ---------- Login ---------- */
+
+.pagina-login { display: grid; place-items: center; min-height: 100vh; padding: 1rem; }
+.login { width: 100%; max-width: 380px; }
+.login h1 { margin-bottom: .25rem; color: var(--primario); }
+.login .sub { color: var(--suave); margin: 0 0 1.5rem; }
+.login form { display: grid; gap: 1rem; }
+.login button[type="submit"] { width: 100%; padding: .65rem; }
+.pruebas { margin-top: 1.25rem; font-size: .88rem; }
+.pruebas summary { cursor: pointer; color: var(--suave); }
+.pruebas table { margin-top: .5rem; }
+.pruebas td button { padding: .2rem .5rem; font-size: .8rem; }

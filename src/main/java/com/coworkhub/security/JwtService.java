@@ -1,11 +1,13 @@
 package com.coworkhub.security;
 
+import com.coworkhub.config.ClockConfig;
 import com.coworkhub.persistence.enums.Role;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +31,7 @@ public class JwtService {
 
     public JwtService(@Value("${coworkhub.jwt.secret}") String secret,
                       @Value("${coworkhub.jwt.expiration-minutes:60}") long expirationMinutes,
-                      Clock clock) {
+                      @Qualifier(ClockConfig.UTC_CLOCK) Clock clock) {
         this.secret = secret;
         this.expirationMinutes = expirationMinutes;
         this.clock = clock;

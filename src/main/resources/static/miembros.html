@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CoWorkHub · Miembros</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header id="barra" class="barra"></header>
+
+<main class="contenedor">
+    <h1>Miembros</h1>
+
+    <section class="tarjeta">
+        <form id="form-buscar">
+            <div class="rejilla">
+                <label class="campo"><span>Nombre</span><input name="nombre" placeholder="Buscar por nombre"></label>
+                <label class="campo"><span>Estado</span>
+                    <select name="estado">
+                        <option value="">Todos</option>
+                        <option value="ACTIVE">Activo</option>
+                        <option value="SUSPENDED">Suspendido</option>
+                    </select>
+                </label>
+            </div>
+            <div class="acciones">
+                <button type="submit">Buscar</button>
+                <button type="button" class="btn-sec" id="nuevo">Nuevo miembro</button>
+            </div>
+        </form>
+        <div id="mensaje"></div>
+        <div id="tabla"></div>
+    </section>
+
+    <section class="tarjeta" id="panel-nuevo" hidden>
+        <h2>Nuevo miembro</h2>
+        <form id="form-nuevo"></form>
+    </section>
+
+    <section class="tarjeta" id="panel-consumo" hidden>
+        <h2 id="consumo-titulo">Consumo</h2>
+        <form id="form-mes" class="rejilla">
+            <label class="campo"><span>Mes</span><input type="month" name="mes"></label>
+        </form>
+        <div id="consumo" style="margin-top:1rem"></div>
+    </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/miembros.js"></script>
+</body>
+</html>

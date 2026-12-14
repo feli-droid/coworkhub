@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CoWorkHub · Disponibilidad</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header id="barra" class="barra"></header>
+
+<main class="contenedor">
+    <h1>Disponibilidad</h1>
+
+    <section class="tarjeta">
+        <h2>Buscar salas libres</h2>
+        <form id="form-buscar"></form>
+    </section>
+
+    <section class="tarjeta" id="resultados" hidden>
+        <h2>Salas disponibles</h2>
+        <div id="tabla-salas"></div>
+    </section>
+
+    <section class="tarjeta" id="panel-reserva" hidden>
+        <h2>Nueva reserva · <span id="sala-elegida"></span></h2>
+        <form id="form-reserva">
+            <div class="rejilla">
+                <label class="campo" id="campo-miembro"><span>Miembro *</span>
+                    <select name="miembroId"></select>
+                </label>
+                <label class="campo"><span>Fecha *</span><input type="date" name="fecha" required></label>
+                <label class="campo"><span>Hora inicio *</span><input type="time" name="horaInicio" required></label>
+                <label class="campo"><span>Hora fin *</span><input type="time" name="horaFin" required></label>
+                <label class="campo"><span>Asistentes *</span><input type="number" name="asistentes" min="1" value="1" required></label>
+            </div>
+
+            <h3>Servicios adicionales (opcional)</h3>
+            <div id="lista-servicios" class="servicios"></div>
+
+            <div class="acciones">
+                <button type="submit">Crear reserva</button>
+                <button type="button" class="btn-sec" id="cerrar-reserva">Cerrar</button>
+            </div>
+            <div id="msg-reserva"></div>
+        </form>
+    </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/disponibilidad.js"></script>
+</body>
+</html>

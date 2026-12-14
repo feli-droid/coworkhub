@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CoWorkHub · Reservas</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header id="barra" class="barra"></header>
+
+<main class="contenedor">
+    <h1 id="titulo">Reservas</h1>
+
+    <section class="tarjeta" id="panel-consumo" hidden>
+        <h2>Mi consumo del mes</h2>
+        <div id="consumo"></div>
+    </section>
+
+    <section class="tarjeta" id="panel-filtros" hidden>
+        <h2>Filtros</h2>
+        <p class="ayuda">Se aplica un filtro a la vez, en este orden: miembro, sala (+ fecha), estado.</p>
+        <form id="form-filtros">
+            <div class="rejilla">
+                <label class="campo"><span>Miembro</span><select name="miembroId"><option value="">Todos</option></select></label>
+                <label class="campo"><span>Sala</span><select name="salaId"><option value="">Todas</option></select></label>
+                <label class="campo"><span>Fecha (con sala)</span><input type="date" name="fecha"></label>
+                <label class="campo"><span>Estado</span>
+                    <select name="estado">
+                        <option value="">Todos</option>
+                        <option value="PENDING">Pendiente</option>
+                        <option value="CONFIRMED">Confirmada</option>
+                        <option value="COMPLETED">Completada</option>
+                        <option value="CANCELLED">Cancelada</option>
+                    </select>
+                </label>
+            </div>
+            <div class="acciones">
+                <button type="submit">Filtrar</button>
+                <button type="reset" class="btn-sec">Limpiar</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="tarjeta">
+        <div id="mensaje"></div>
+        <div id="tabla"></div>
+    </section>
+
+    <section class="tarjeta" id="panel-detalle" hidden>
+        <h2 id="detalle-titulo"></h2>
+        <div id="detalle"></div>
+    </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/reservas.js"></script>
+</body>
+</html>

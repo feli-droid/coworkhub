@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CoWorkHub · Catálogos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header id="barra" class="barra"></header>
+
+<main class="contenedor">
+    <h1>Catálogos</h1>
+    <div class="pestanas" id="pestanas"></div>
+
+    <section class="tarjeta">
+        <div class="acciones" style="margin:0 0 1rem">
+            <button type="button" id="nuevo" hidden>Nuevo</button>
+        </div>
+        <div id="mensaje"></div>
+        <div id="tabla"></div>
+    </section>
+
+    <section class="tarjeta" id="panel-form" hidden>
+        <h2 id="form-titulo"></h2>
+        <form id="form-catalogo"></form>
+        <div class="acciones"><button type="button" class="btn-sec" id="cerrar-form">Cerrar</button></div>
+    </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/catalogos.js"></script>
+</body>
+</html>
