@@ -11,6 +11,7 @@ import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -25,6 +26,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.stream.Collectors;
 
+/** Todas las excepciones salen como {"error","codigo","timestamp"}. Ninguna regla de negocio responde 500. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -36,12 +38,21 @@ public class GlobalExceptionHandler {
         this.clock = clock;
     }
 
+    // ---------- 403 ----------
+
+    /** @PreAuthorize rechazó la solicitud. */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
+        return build(HttpStatus.FORBIDDEN, "No tiene permiso para realizar esta acción", "ACCESO_DENEGADO");
+    }
+
+    // ---------- 409 ----------
+
     @ExceptionHandler(BusinessRuleException.class)
     public ResponseEntity<ErrorResponse> handleBusinessRule(BusinessRuleException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), ex.getCode());
     }
 
-    /** ⭐ NUEVO (Fase 7): la sala está bloqueada por otra reserva simultánea y se agotó la espera. */
     @ExceptionHandler(PessimisticLockingFailureException.class)
     public ResponseEntity<ErrorResponse> handleLockFailure(PessimisticLockingFailureException ex) {
         return build(HttpStatus.CONFLICT,
@@ -54,6 +65,7 @@ public class GlobalExceptionHandler {
                 "La operación viola una restricción de datos (registro duplicado o en uso)", "CONFLICTO");
     }
 
+    // ---------- 404 ----------
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(NotFoundException ex) {
@@ -64,6 +76,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException ex) {
         return build(HttpStatus.NOT_FOUND, "La ruta solicitada no existe", "NO_ENCONTRADO");
     }
+
+    // ---------- 400 ----------
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
@@ -101,11 +115,15 @@ public class GlobalExceptionHandler {
                 "Falta el parámetro obligatorio '" + ex.getParameterName() + "'", "PARAMETRO_FALTANTE");
     }
 
+    // ---------- 405 ----------
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
         return build(HttpStatus.METHOD_NOT_ALLOWED,
                 "El método " + ex.getMethod() + " no está permitido en esta ruta", "METODO_NO_PERMITIDO");
     }
+
+    // ---------- 500 ----------
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
@@ -113,8 +131,6 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.INTERNAL_SERVER_ERROR,
                 "Ocurrió un error inesperado en el servidor", "ERROR_INTERNO");
     }
-
-    // ---------- helper ----------
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, String code) {
         Instant now = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS);

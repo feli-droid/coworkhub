@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -25,6 +26,8 @@ import java.util.List;
 @RequestMapping("/api/reservas")
 public class BookingController {
 
+    private static final String STAFF = "hasAnyRole('ADMIN','RECEPTIONIST')";
+
     private final BookingService bookingService;
 
     public BookingController(BookingService bookingService) {
@@ -32,7 +35,8 @@ public class BookingController {
     }
 
     @Operation(summary = "Crear una reserva",
-            description = "Aplica RN-01 a RN-07 y devuelve el costo calculado. Queda en estado PENDING.")
+            description = "Aplica RN-01 a RN-07 y devuelve el costo calculado. MEMBER solo a su nombre.")
+    @PreAuthorize(STAFF + " or @ownership.isMember(#request.miembroId())")
     @PostMapping
     public ResponseEntity<BookingResponse> create(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = @ExampleObject(value = """
@@ -46,13 +50,16 @@ public class BookingController {
         return ResponseEntity.created(location).body(created);
     }
 
-    @Operation(summary = "Consultar una reserva")
+    @Operation(summary = "Consultar una reserva", description = "MEMBER solo si la reserva es suya.")
+    @PreAuthorize(STAFF + " or @ownership.ownsBooking(#id)")
     @GetMapping("/{id}")
     public BookingResponse findById(@PathVariable Long id) {
         return bookingService.findById(id);
     }
 
-    @Operation(summary = "Listar reservas", description = "Con un filtro: miembroId, salaId (+fecha) o estado.")
+    @Operation(summary = "Listar reservas",
+            description = "Con un filtro: miembroId, salaId (+fecha) o estado. MEMBER solo con su propio miembroId.")
+    @PreAuthorize(STAFF + " or @ownership.isMember(#miembroId)")
     @GetMapping
     public List<BookingResponse> findAll(
             @Parameter(example = "1") @RequestParam(required = false) Long miembroId,
@@ -62,7 +69,8 @@ public class BookingController {
         return bookingService.findAll(miembroId, salaId, fecha, estado);
     }
 
-    @Operation(summary = "Agregar un servicio", description = "RN-10: solo mientras la reserva está PENDING. Recalcula el costo.")
+    @Operation(summary = "Agregar un servicio", description = "RN-10: solo mientras la reserva está PENDING.")
+    @PreAuthorize(STAFF + " or @ownership.ownsBooking(#id)")
     @PostMapping("/{id}/servicios")
     public BookingResponse addService(
             @PathVariable Long id,
@@ -74,6 +82,7 @@ public class BookingController {
     }
 
     @Operation(summary = "Quitar un servicio", description = "RN-10: solo mientras la reserva está PENDING.")
+    @PreAuthorize(STAFF + " or @ownership.ownsBooking(#id)")
     @DeleteMapping("/{id}/servicios/{servicioId}")
     public ResponseEntity<Void> removeService(@PathVariable Long id, @PathVariable Long servicioId) {
         bookingService.removeService(id, servicioId);
@@ -81,6 +90,7 @@ public class BookingController {
     }
 
     @Operation(summary = "Confirmar una reserva", description = "PENDING → CONFIRMED (RN-09).")
+    @PreAuthorize(STAFF)
     @PostMapping("/{id}/confirmar")
     public BookingResponse confirm(@PathVariable Long id) {
         return bookingService.confirm(id);
@@ -88,12 +98,14 @@ public class BookingController {
 
     @Operation(summary = "Cancelar una reserva",
             description = "RN-08: ≥ 24 h sin cargo; entre 24 h y 2 h, 50 % del costo de la sala; < 2 h o ya empezó: 409.")
+    @PreAuthorize(STAFF + " or @ownership.ownsBooking(#id)")
     @PostMapping("/{id}/cancelar")
     public BookingResponse cancel(@PathVariable Long id) {
         return bookingService.cancel(id);
     }
 
     @Operation(summary = "Completar una reserva", description = "CONFIRMED → COMPLETED (RN-09).")
+    @PreAuthorize(STAFF)
     @PostMapping("/{id}/completar")
     public BookingResponse complete(@PathVariable Long id) {
         return bookingService.complete(id);

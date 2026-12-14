@@ -14,13 +14,17 @@ import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
-    /** RN-12: no se elimina una sala con reservas. */
+    // ---------- RN-12 ----------
+
     boolean existsByRoomId(Long roomId);
 
-    /** RN-12: no se elimina un miembro con reservas. */
     boolean existsByMemberId(Long memberId);
 
-    // Traen la sala, su sede, el miembro y los servicios en la MISMA consulta.
+    // ---------- Seguridad: dueño de la reserva ----------
+
+    boolean existsByIdAndMemberId(Long id, Long memberId);
+
+    // ---------- Consultas con detalles (sin N+1) ----------
 
     @EntityGraph(attributePaths = {"room", "room.location", "member", "items", "items.service"})
     Optional<Booking> findWithDetailsById(Long id);
@@ -41,6 +45,9 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @EntityGraph(attributePaths = {"room", "room.location", "member", "items", "items.service"})
     List<Booking> findByStatusOrderByStartTimeDesc(BookingStatus status);
 
+    // ---------- Disponibilidad ----------
+
+    /** Salas de una sede con reservas que se cruzan con [start, end). */
     @Query("""
             SELECT DISTINCT b.room.id FROM Booking b
             WHERE b.room.location.id = :locationId
@@ -52,6 +59,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                                @Param("start") LocalDateTime start,
                                @Param("end") LocalDateTime end,
                                @Param("statuses") Collection<BookingStatus> statuses);
+
+    // ---------- Reglas al crear una reserva ----------
 
     @Query("""
             SELECT COUNT(b) > 0 FROM Booking b
@@ -65,6 +74,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                               @Param("end") LocalDateTime end,
                               @Param("statuses") Collection<BookingStatus> statuses);
 
+    /** RN-06 */
     long countByMemberIdAndStatusInAndStartTimeAfter(Long memberId,
                                                      Collection<BookingStatus> statuses,
                                                      LocalDateTime now);

@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -27,6 +28,8 @@ import java.util.List;
 @RequestMapping("/api/miembros")
 public class MemberController {
 
+    private static final String STAFF = "hasAnyRole('ADMIN','RECEPTIONIST')";
+
     private final MemberService memberService;
     private final ConsumptionService consumptionService;
 
@@ -36,6 +39,7 @@ public class MemberController {
     }
 
     @Operation(summary = "Listar miembros", description = "Filtros opcionales por nombre (contiene) y estado.")
+    @PreAuthorize(STAFF)
     @GetMapping
     public List<MemberResponse> findAll(
             @Parameter(description = "Parte del nombre", example = "ana") @RequestParam(required = false) String nombre,
@@ -43,7 +47,8 @@ public class MemberController {
         return memberService.findAll(nombre, estado);
     }
 
-    @Operation(summary = "Consultar un miembro")
+    @Operation(summary = "Consultar un miembro", description = "MEMBER solo puede consultar el suyo.")
+    @PreAuthorize(STAFF + " or @ownership.isMember(#id)")
     @GetMapping("/{id}")
     public MemberResponse findById(@PathVariable Long id) {
         return memberService.findById(id);
@@ -51,6 +56,7 @@ public class MemberController {
 
     @Operation(summary = "Registrar un miembro y su usuario",
             description = "Crea el miembro y su cuenta con rol MEMBER a la vez. RN-11: documento, email y usuario únicos.")
+    @PreAuthorize(STAFF)
     @PostMapping
     public ResponseEntity<MemberResponse> create(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = @ExampleObject(value = """
@@ -65,31 +71,36 @@ public class MemberController {
     }
 
     @Operation(summary = "Actualizar nombre, email y plan")
+    @PreAuthorize(STAFF)
     @PutMapping("/{id}")
     public MemberResponse update(@PathVariable Long id, @Valid @RequestBody MemberUpdateRequest request) {
         return memberService.update(id, request);
     }
 
     @Operation(summary = "Suspender un miembro", description = "Un miembro suspendido no puede reservar (RN-05).")
+    @PreAuthorize(STAFF)
     @PatchMapping("/{id}/suspender")
     public MemberResponse suspend(@PathVariable Long id) {
         return memberService.suspend(id);
     }
 
     @Operation(summary = "Reactivar un miembro")
+    @PreAuthorize(STAFF)
     @PatchMapping("/{id}/activar")
     public MemberResponse activate(@PathVariable Long id) {
         return memberService.activate(id);
     }
 
     @Operation(summary = "Eliminar un miembro", description = "RN-12: no se elimina un miembro con reservas.")
+    @PreAuthorize(STAFF)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         memberService.delete(id);
         return ResponseEntity.ok().build();
     }
 
-    @Operation(summary = "Consumo del mes", description = "Horas incluidas, usadas, restantes y excedentes (RF-10).")
+    @Operation(summary = "Consumo del mes", description = "Horas incluidas, usadas, restantes y excedentes (RF-10). MEMBER solo el suyo.")
+    @PreAuthorize(STAFF + " or @ownership.isMember(#id)")
     @GetMapping("/{id}/consumo")
     public ConsumptionResponse consumption(
             @PathVariable Long id,
