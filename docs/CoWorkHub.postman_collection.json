@@ -76,7 +76,7 @@
       "name": "0 · Login",
       "item": [
         {
-          "name": "Login ADMIN (admin)",
+          "name": "Login ADMIN (felix)",
           "request": {
             "method": "POST",
             "header": [
@@ -100,7 +100,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuario\": \"admin\",\n  \"contrasena\": \"admin123\"\n}",
+              "raw": "{\n  \"usuario\": \"felix\",\n  \"contrasena\": \"felix123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -122,7 +122,7 @@
           ]
         },
         {
-          "name": "Login RECEPTIONIST (recepcion)",
+          "name": "Login RECEPTIONIST (val)",
           "request": {
             "method": "POST",
             "header": [
@@ -146,7 +146,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuario\": \"recepcion\",\n  \"contrasena\": \"recepcion123\"\n}",
+              "raw": "{\n  \"usuario\": \"val\",\n  \"contrasena\": \"val123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

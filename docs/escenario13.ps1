@@ -5,7 +5,7 @@
 $base = "http://localhost:8080"
 
 $login = Invoke-RestMethod -Method Post -Uri "$base/auth/login" -ContentType "application/json" `
-    -Body '{"usuario":"recepcion","contrasena":"recepcion123"}'
+    -Body '{"usuario":"val","contrasena":"val123"}'
 
 $fecha = (Get-Date).AddDays(25).ToString("yyyy-MM-dd")
 $cuerpo = "{""salaId"":4,""miembroId"":5,""inicio"":""${fecha}T14:00:00"",""fin"":""${fecha}T15:00:00"",""asistentes"":2,""servicios"":[]}"

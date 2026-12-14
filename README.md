@@ -149,12 +149,12 @@ Sin token, o con un token alterado o vencido, la API responde **401**. Cada toke
 
 ## 👥 Usuarios de prueba
 
-| Usuario | Contraseña | Rol | Miembro |
+| Usuario | Contraseña | Rol | Quién es |
 |---|---|---|---|
-| `admin` | `admin123` | ADMIN | — |
-| `recepcion` | `recepcion123` | RECEPTIONIST | — |
-| `ana` | `ana123` | MEMBER | Ana Gómez (plan Básico) |
-| `luis` | `luis123` | MEMBER | Luis Pérez (plan Profesional) |
+| `felix` | `felix123` | ADMIN | Félix, administrador del coworking (empleado, sin plan) |
+| `val` | `val123` | RECEPTIONIST | Val, recepcionista (empleada, sin plan) |
+| `ana` | `ana123` | MEMBER | Ana Gómez, miembro con plan Básico |
+| `luis` | `luis123` | MEMBER | Luis Pérez, miembro con plan Profesional |
 
 En `import.sql` las contraseñas están cifradas con BCrypt.
 
@@ -163,7 +163,7 @@ En `import.sql` las contraseñas están cifradas con BCrypt.
 ```bash
 curl -X POST http://localhost:8080/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"usuario":"admin","contrasena":"admin123"}'
+  -d '{"usuario":"felix","contrasena":"felix123"}'
 ```
 
 Usa el `token` de la respuesta en el encabezado `Authorization: Bearer <token>`. En Swagger: botón **Authorize**.

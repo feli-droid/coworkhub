@@ -60,11 +60,11 @@ class AcceptanceScenariosTest {
     private static final ZoneId ZONA = ZoneId.of("America/Bogota");
     private static final RelojMovible RELOJ = new RelojMovible(ZONA);
 
-    private static final String ADMIN = "admin";
-    private static final String RECEPCION = "recepcion";
+    private static final String ADMIN = "felix";
+    private static final String RECEPCION = "val";
     private static final String ANA = "ana";
     private static final Map<String, String> CLAVES = Map.of(
-            ADMIN, "admin123", RECEPCION, "recepcion123", ANA, "ana123");
+            ADMIN, "felix123", RECEPCION, "val123", ANA, "ana123");
 
     // Datos de import.sql
     private static final long SALA_ANDES = 1;        // Sede Centro, tiene reservas futuras

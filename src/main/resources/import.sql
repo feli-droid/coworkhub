@@ -58,9 +58,8 @@ INSERT INTO members (id, document_number, full_name, email, status, plan_id) VAL
 -- recepcion / recepcion123  (RECEPTIONIST, sin miembro)
 -- ana / ana123              (MEMBER -> Ana Gómez)
 -- luis / luis123            (MEMBER -> Luis Pérez)
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (1, 'admin', '$2a$10$21/PiFWPcpstZUlM5D2m0eYAlSv9djN8JSJ6NrCCKLVA5MYiQPOnC', 'ADMIN', NULL);
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (2, 'recepcion', '$2a$10$utHc9TpxZBYx0FbwGnARZ.5GQQ6nmpuSQmSjr5xioKzYB6190Bryq', 'RECEPTIONIST', NULL);
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (3, 'ana', '$2a$10$lre3aprpNQFcAf1vsJkYBeRBKapwYKyChIauiFWjph10T5FOZJ1py', 'MEMBER', 1);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (1, 'felix', '$2a$10$CnGNgdGBVbs1m3gVhk5r0uo1XU.2J.dJ1kEXjDWJcPxQS2QDe/Y1e', 'ADMIN', NULL);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (2, 'val', '$2a$10$qGliSkfjkcn3I0DpJ1PCYeNNjOa62rsgh6w3hzVYV0SuvtO7Y3dSS', 'RECEPTIONIST', NULL);INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (3, 'ana', '$2a$10$lre3aprpNQFcAf1vsJkYBeRBKapwYKyChIauiFWjph10T5FOZJ1py', 'MEMBER', 1);
 INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (4, 'luis', '$2a$10$iKnT74Jv9yQfEsnOTlIc3.NFkUkfYm1TDIxyVkLEuoVpOtRBgyXOy', 'MEMBER', 2);
 
 -- ---------- RESERVAS (15, en distintos estados) ----------

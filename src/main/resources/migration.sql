@@ -134,7 +134,7 @@ alter table room_equipment add constraint FKiyhaivc7it7c8go6ursatnvte foreign ke
 alter table rooms add constraint FKn44nnd0bt5f0gwkdtw5ub1esg foreign key (location_id) references locations (id);
 alter table user_accounts add constraint FKi5xgh0k33trcuvdqc0dhokec foreign key (member_id) references members (id);
 
--- ===== Datos de prueba (contraseñas en BCrypt: admin123, recepcion123, ana123, luis123) =====
+-- ===== Datos de prueba (contraseñas en BCrypt: felix123, val123, ana123, luis123) =====
 INSERT INTO locations (id, name, city, address, opening_time, closing_time) VALUES (1, 'Sede Centro', 'Bogotá', 'Calle 19 # 5-30', '07:00:00', '21:00:00');
 INSERT INTO locations (id, name, city, address, opening_time, closing_time) VALUES (2, 'Sede Norte', 'Bogotá', 'Carrera 15 # 93-60', '08:00:00', '20:00:00');
 INSERT INTO equipment (id, name) VALUES (1, 'Proyector');
@@ -169,8 +169,8 @@ INSERT INTO members (id, document_number, full_name, email, status, plan_id) VAL
 INSERT INTO members (id, document_number, full_name, email, status, plan_id) VALUES (3, '1034567890', 'María Rodríguez', 'maria.rodriguez@correo.com', 'ACTIVE', 3);
 INSERT INTO members (id, document_number, full_name, email, status, plan_id) VALUES (4, '1045678901', 'Carlos Díaz', 'carlos.diaz@correo.com', 'SUSPENDED', 1);
 INSERT INTO members (id, document_number, full_name, email, status, plan_id) VALUES (5, '1056789012', 'Sofía Martínez', 'sofia.martinez@correo.com', 'ACTIVE', 2);
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (1, 'admin', '$2a$10$21/PiFWPcpstZUlM5D2m0eYAlSv9djN8JSJ6NrCCKLVA5MYiQPOnC', 'ADMIN', NULL);
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (2, 'recepcion', '$2a$10$utHc9TpxZBYx0FbwGnARZ.5GQQ6nmpuSQmSjr5xioKzYB6190Bryq', 'RECEPTIONIST', NULL);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (1, 'felix', '$2a$10$CnGNgdGBVbs1m3gVhk5r0uo1XU.2J.dJ1kEXjDWJcPxQS2QDe/Y1e', 'ADMIN', NULL);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (2, 'val', '$2a$10$qGliSkfjkcn3I0DpJ1PCYeNNjOa62rsgh6w3hzVYV0SuvtO7Y3dSS', 'RECEPTIONIST', NULL);
 INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (3, 'ana', '$2a$10$lre3aprpNQFcAf1vsJkYBeRBKapwYKyChIauiFWjph10T5FOZJ1py', 'MEMBER', 1);
 INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (4, 'luis', '$2a$10$iKnT74Jv9yQfEsnOTlIc3.NFkUkfYm1TDIxyVkLEuoVpOtRBgyXOy', 'MEMBER', 2);
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, room_id, member_id) VALUES (1, TIMESTAMP(CURDATE() - INTERVAL 10 DAY, '09:00:00'), TIMESTAMP(CURDATE() - INTERVAL 10 DAY, '11:00:00'), 4, 'COMPLETED', 0.00, 20000.00, 20000.00, 0.00, 1, 1);

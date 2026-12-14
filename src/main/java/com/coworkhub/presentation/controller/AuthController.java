@@ -30,8 +30,8 @@ public class AuthController {
     @PostMapping("/login")
     public LoginResponse login(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = {
-                    @ExampleObject(name = "ADMIN", value = "{\"usuario\": \"admin\", \"contrasena\": \"admin123\"}"),
-                    @ExampleObject(name = "RECEPTIONIST", value = "{\"usuario\": \"recepcion\", \"contrasena\": \"recepcion123\"}"),
+                    @ExampleObject(name = "ADMIN", value = "{\"usuario\": \"felix\", \"contrasena\": \"felix123\"}"),
+                    @ExampleObject(name = "RECEPTIONIST", value = "{\"usuario\": \"val\", \"contrasena\": \"val123\"}"),
                     @ExampleObject(name = "MEMBER", value = "{\"usuario\": \"ana\", \"contrasena\": \"ana123\"}")
             }))
             @Valid @RequestBody LoginRequest request) {
