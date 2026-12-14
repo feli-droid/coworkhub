@@ -54,14 +54,11 @@ INSERT INTO members (id, document_number, full_name, email, status, plan_id) VAL
 INSERT INTO members (id, document_number, full_name, email, status, plan_id) VALUES (5, '1056789012', 'Sofía Martínez', 'sofia.martinez@correo.com', 'ACTIVE', 2);
 
 -- ---------- USUARIOS (4) - contraseñas en BCrypt ----------
--- admin / admin123          (ADMIN, sin miembro)
--- recepcion / recepcion123  (RECEPTIONIST, sin miembro)
--- ana / ana123              (MEMBER -> Ana Gómez)
--- luis / luis123            (MEMBER -> Luis Pérez)
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (1, 'felix', '$2a$10$CnGNgdGBVbs1m3gVhk5r0uo1XU.2J.dJ1kEXjDWJcPxQS2QDe/Y1e', 'ADMIN', NULL);
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (2, 'val', '$2a$10$qGliSkfjkcn3I0DpJ1PCYeNNjOa62rsgh6w3hzVYV0SuvtO7Y3dSS', 'RECEPTIONIST', NULL);INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (3, 'ana', '$2a$10$lre3aprpNQFcAf1vsJkYBeRBKapwYKyChIauiFWjph10T5FOZJ1py', 'MEMBER', 1);
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (4, 'luis', '$2a$10$iKnT74Jv9yQfEsnOTlIc3.NFkUkfYm1TDIxyVkLEuoVpOtRBgyXOy', 'MEMBER', 2);
 
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (1, 'felix', '$2a$10$CnGNgdGBVbs1m3gVhk5r0uo1XU.2J.dJ1kEXjDWJcPxQS2QDe/Y1e', 'ADMIN', NULL);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (2, 'val', '$2a$10$qGliSkfjkcn3I0DpJ1PCYeNNjOa62rsgh6w3hzVYV0SuvtO7Y3dSS', 'RECEPTIONIST', NULL);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (3, 'ana', '$2a$10$lre3aprpNQFcAf1vsJkYBeRBKapwYKyChIauiFWjph10T5FOZJ1py', 'MEMBER', 1);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (4, 'luis', '$2a$10$iKnT74Jv9yQfEsnOTlIc3.NFkUkfYm1TDIxyVkLEuoVpOtRBgyXOy', 'MEMBER', 2);
 -- ---------- RESERVAS (15, en distintos estados) ----------
 -- Pasadas
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, room_id, member_id) VALUES (1, TIMESTAMP(CURDATE() - INTERVAL 10 DAY, '09:00:00'), TIMESTAMP(CURDATE() - INTERVAL 10 DAY, '11:00:00'), 4, 'COMPLETED', 0.00, 20000.00, 20000.00, 0.00, 1, 1);
